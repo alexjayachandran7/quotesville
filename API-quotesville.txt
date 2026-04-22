@@ -1,0 +1,8 @@
+const firebaseConfig = {
+  apiKey: "AIzaSyBJe6BX0QmebSfZgMMNMUgZUDdIaDBFs58",
+  authDomain: "quotesville-28db4.firebaseapp.com",
+  projectId: "quotesville-28db4",
+  storageBucket: "quotesville-28db4.firebasestorage.app",
+  messagingSenderId: "865304691836",
+  appId: "1:865304691836:web:9d9fe0ee3a68cb3633f5f9"
+};

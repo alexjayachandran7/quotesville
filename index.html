@@ -1,0 +1,216 @@
+<!--
+Project: Quote Wall
+Version: v1.2
+Updates:
+- Real-time quotes
+- Download as image
+- Newest first sorting
+- Clean UI
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Quote Wall</title>
+
+  <!-- UI Styling -->
+  <style>
+    body {
+      background: black;
+      color: white;
+      font-family: monospace;
+      text-align: center;
+      padding: 50px;
+    }
+
+    h1 {
+      letter-spacing: 3px;
+    }
+
+    /* Input styling */
+    input {
+      padding: 12px;
+      width: 400px;
+      background: black;
+      color: white;
+      border: 1px solid #555;
+      outline: none;
+    }
+
+    /* Button styling */
+    button {
+      padding: 10px 15px;
+      background: white;
+      color: black;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* Quote block */
+    .quote {
+      margin: 25px auto;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- App Title -->
+<h1>Quotesville</h1>
+
+<!-- Input Section -->
+<input id="quoteInput" placeholder="Type something">
+
+<br><br>
+
+<!-- Post Button -->
+<button onclick="addQuote()">POST</button>
+
+<!-- Quotes Display Area -->
+<div id="quotes"></div>
+
+<script type="module">
+
+// ===============================
+// Firebase Setup
+// ===============================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// TODO: Replace with your Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyBJe6BX0QmebSfZgMMNMUgZUDdIaDBFs58",
+  authDomain: "quotesville-28db4.firebaseapp.com",
+  projectId: "quotesville-28db4",
+  storageBucket: "quotesville-28db4.firebasestorage.app",
+  messagingSenderId: "865304691836",
+  appId: "1:865304691836:web:9d9fe0ee3a68cb3633f5f9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+
+// ===============================
+// Add Quote Function
+// ===============================
+
+window.addQuote = async function() {
+  const text = document.getElementById("quoteInput").value;
+
+  // Prevent empty input
+  if (!text) return;
+
+  await addDoc(collection(db, "quotes"), {
+    text: text,
+    created: Date.now()
+  });
+
+  // Clear input after posting
+  document.getElementById("quoteInput").value = "";
+};
+
+
+// ===============================
+// Real-time Listener (Newest First)
+// ===============================
+
+const q = query(collection(db, "quotes"), orderBy("created", "desc"));
+
+onSnapshot(q, (snapshot) => {
+  let html = "";
+
+  snapshot.forEach(doc => {
+    const text = doc.data().text.replace(/'/g, "\\'");
+
+    html += `
+      <div class="quote">
+        ${doc.data().text}
+        <br>
+
+        <!-- Download button -->
+        <button onclick="downloadQuote('${text}')">Download</button>
+
+        <!-- TODO: Add delete / copy buttons later -->
+      </div>
+    `;
+  });
+
+  document.getElementById("quotes").innerHTML = html;
+});
+
+
+// ===============================
+// Download Quote as Image
+// ===============================
+
+window.downloadQuote = function(text) {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  // Instagram size
+  canvas.width = 1080;
+  canvas.height = 1080;
+
+  // Background
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Quote text
+  ctx.fillStyle = "white";
+  ctx.font = "bold 48px monospace";
+  ctx.textAlign = "center";
+
+  wrapText(ctx, text, 540, 500, 800, 60);
+
+  // Watermark
+  ctx.font = "20px monospace";
+  ctx.fillStyle = "#888";
+  //ctx.fillText("dis0bey.com", 540, 1000);
+
+  // Download image
+  const link = document.createElement("a");
+  link.download = "quote.png";
+  link.href = canvas.toDataURL();
+  link.click();
+};
+
+
+// ===============================
+// Helper: Wrap Text
+// ===============================
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(" ");
+  let line = "";
+  let lines = [];
+
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    const metrics = ctx.measureText(testLine);
+
+    if (metrics.width > maxWidth && n > 0) {
+      lines.push(line);
+      line = words[n] + " ";
+    } else {
+      line = testLine;
+    }
+  }
+
+  lines.push(line);
+
+  const startY = y - (lines.length * lineHeight) / 2;
+
+  lines.forEach((l, i) => {
+    ctx.fillText(l, x, startY + i * lineHeight);
+  });
+}
+
+</script>
+
+</body>
+</html>
