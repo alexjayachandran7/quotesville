@@ -12,7 +12,6 @@ Updates:
 <html>
 <head>
   <title>Quote Wall</title>
-
   <!-- UI Styling -->
   <style>
     body {
@@ -46,20 +45,22 @@ Updates:
       cursor: pointer;
       margin-top: 10px;
     }
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     /* Quote block */
     .quote {
-      margin: 25px auto;
-      max-width: 600px;
-      line-height: 1.6;
-    }
+    margin: 40px auto;
+    max-width: 700px;
+    line-height: 1.4;
+    font-size: 20px;
+    letter-spacing: 2px;
+   }
   </style>
 </head>
 
 <body>
 
 <!-- App Title -->
-<h1>Quotesville</h1>
+<h1 style="letter-spacing: 6px; font-weight: 700;">QUOTESVILLE</h1>
 
 <!-- Input Section -->
 <input id="quoteInput" placeholder="Type something">
@@ -128,8 +129,10 @@ onSnapshot(q, (snapshot) => {
     const text = doc.data().text.replace(/'/g, "\\'");
 
     html += `
-      <div class="quote">
-        ${doc.data().text}
+        <div class="quote">
+        <hr style="border: 0.5px solid #222; margin-bottom: 20px;">
+        ${doc.data().text.toUpperCase().replace(/\n/g, "<br>")}
+
         <br>
 
         <!-- Download button -->
@@ -159,13 +162,17 @@ window.downloadQuote = function(text) {
   // Background
   ctx.fillStyle = "black";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#333";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(50, 50, 980, 980);
 
   // Quote text
   ctx.fillStyle = "white";
-  ctx.font = "bold 48px monospace";
+  ctx.font = "bold 64px Arial";
   ctx.textAlign = "center";
 
-  wrapText(ctx, text, 540, 500, 800, 60);
+  wrapText(ctx, text.toUpperCase(), 540, 540, 800, 70);
+  
 
   // Watermark
   ctx.font = "20px monospace";
